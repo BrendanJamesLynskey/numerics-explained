@@ -7,7 +7,7 @@
 
 <Layer kind="concept">
 
-With a fixed number of bits, every format makes the same trade: exponent bits buy **range** (how many binades), mantissa bits buy **precision** (how finely each binade is divided). The animation sends one value, $\tfrac{4}{3} \times 2^k$, from far below 1 to far above it, and asks each format to store it.
+With a fixed number of bits, every format makes the same trade: exponent bits buy **range** (how many binades), mantissa bits buy **precision** (how finely each binade is divided). The animation sends one value, $\tfrac{4}{3} \times 2^k$, from far below 1 to far above it, and asks each format to store it. In the equation above, $\mathrm{fl}(x)$ is $x$ as stored, $m$ the number of mantissa bits, $e_{\min}$ the smallest exponent of a normal number and $x_{\max}$ the largest value the format holds.
 
 - In the solid part of each bar (the normal range) the relative error stays put at a level set by the mantissa: about <V of="probe.0.bf16.rel" fmt="pct" /> for BF16, <V of="probe.0.e4m3.rel" fmt="pct" /> for FP8 E4M3 and <V of="probe.0.e5m2.rel" fmt="pct" /> for E5M2 at this value.
 - In the hatched part (the subnormals) precision drains away one bit per binade, and below it the value is **flushed to zero**.
@@ -34,7 +34,7 @@ With a fixed number of bits, every format makes the same trade: exponent bits bu
 
 Four bits cannot cover the range of a whole tensor, but they can cover a **block** of neighbouring values if the block carries its own scale. That is the idea of the **microscaling (MX)** formats of the OCP MX specification: 32 elements of 8, 6 or 4 bits share one 8-bit scale, a pure power of two (E8M0), so an MXFP4 block costs <V of="mx.mxfp4.normal.bits_per_value" fmt="num" /> bits per value.
 
-The animation runs the specification's conversion (section 6.3). Find the largest magnitude in the block; take the largest power of two not above it, and divide by the largest power of two the element type can hold (4 for FP4). That is the scale $X$. Every element is stored as $V_i / X$, rounded to the element type, and clamped if it lands beyond the type's largest value.
+In the equation above, $V_i$ are the block's original values, $X$ the shared scale, $Q$ rounding to the element type, $P_i$ the stored elements, $v_i$ the values they decode to, and $e_{\max}^{\text{elem}}$ the exponent of the largest power of two the element type can hold. The animation runs the specification's conversion (section 6.3). Find the largest magnitude in the block; take the largest power of two not above it, and divide by the largest power of two the element type can hold (4 for FP4). That is the scale $X$. Every element is stored as $V_i / X$, rounded to the element type, and clamped if it lands beyond the type's largest value.
 
 <span id="n-outlier" />
 

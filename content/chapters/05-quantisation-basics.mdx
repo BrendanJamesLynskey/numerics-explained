@@ -7,6 +7,8 @@
 
 <Layer kind="concept">
 
+In the equation above, $w_i$ are the weights in group $g$, $b$ the number of bits per weight, $s_g$ the group's scale and $\hat w_i$ a weight after quantising and dequantising.
+
 A floating-point format spends some of its bits on an exponent so that every value carries its own scale. **Integer quantisation** takes the opposite route: store each weight as a small integer, $-7$ to $7$ for INT4, and keep **one scale for a whole group** of weights. The integer grid is uniform, so it wastes nothing on range it does not need, but its step is set by the largest value in the group.
 
 The simplest choice is **absmax**: the scale is the group's largest magnitude divided by $2^{b-1} - 1$, so the largest weight lands exactly on the top code, zero is exactly representable, and everything else is rounded to the nearest step. This is the restricted range $\pm(2^{b-1} - 1)$: two's complement also has the code $-2^{b-1}$ ($-8$ for INT4), which a symmetric quantiser leaves unused so the grid is symmetric about zero; some kernels use the full range instead. [Serving](https://llm-inference-explained.vercel.app/learn/08-quantisation) and [Training](https://transformer-training-explained.vercel.app/training/09-mixed-precision) use the restricted range too. The question is how big a group shares a scale.
@@ -34,7 +36,7 @@ The scales are not free. Stored in FP16, they add 16 bits per group: <V of="gran
 
 <Layer kind="concept">
 
-Absmax is symmetric about zero. Weights usually are too, but many activations are not: after a GELU or a ReLU they are mostly positive, and a symmetric grid then spends half its codes on negative values that hardly occur. **Zero-point** (asymmetric, or affine) quantisation shifts the grid to cover the values' actual range, from the minimum to the maximum, using all $2^b$ codes; the integer $z$ that represents 0.0 is the **zero point**.
+Absmax is symmetric about zero. Weights usually are too, but many activations are not: after a GELU or a ReLU they are mostly positive, and a symmetric grid then spends half its codes on negative values that hardly occur. **Zero-point** (asymmetric, or affine) quantisation shifts the grid to cover the values' actual range, from the minimum to the maximum, using all $2^b$ codes; the integer $z$ that represents 0.0 is the **zero point**. In the equation under it, $x_{\min}$ and $x_{\max}$ are the smallest and largest values, $s$ the step between codes and $q$ the stored integer.
 
 <span id="n-zeropoint" />
 
@@ -46,13 +48,13 @@ The price is arithmetic: with a zero point, a dot product $\sum_i s_w (q_{w,i} -
 
 <Layer kind="maths">
 
-For uniform quantisation with step $\Delta$ and a value that is not clamped, the rounding error is at most $\Delta / 2$, and if it is spread evenly over $[-\Delta/2, \Delta/2]$ its mean square is $\Delta^2 / 12$. With absmax, $\Delta = \max|w| / (2^{b-1} - 1)$, so each extra bit halves $\Delta$ and quarters the noise: about $6.02$ dB of SQNR per bit,
+For uniform quantisation with step $\Delta$ and a value that is not clamped, the rounding error is at most $\Delta / 2$, and if it is spread evenly over $[-\Delta/2, \Delta/2]$ its mean square is $\Delta^2 / 12$. With absmax, $\Delta = \max|w| / (2^{b-1} - 1)$, so each extra bit halves $\Delta$ and quarters the noise: about $6.02$ dB of SQNR (signal-to-quantisation-noise ratio) per bit,
 
 $$
 \mathrm{SQNR} = 10 \log_{10} \frac{\overline{w^2}}{\overline{(w - \hat w)^2}} \;\approx\; 6.02\,b + 10 \log_{10} \frac{3\,\overline{w^2}}{\max |w|^2} \quad \text{dB}.
 $$
 
-The second term is where granularity acts: a group whose maximum is far above its typical value has a small $\overline{w^2} / \max|w|^2$, a coarse step for its size, and a low SQNR. Smaller groups raise it. With scales of $16$ bits per group of $g$ weights, the cost is $b + 16/g$ bits per weight, plus the zero point's bits for asymmetric quantisation.
+The second term is where granularity acts: a group whose maximum is far above its typical value has a small $\overline{w^2} / \max|w|^2$ ($\overline{w^2}$ is the mean of the squared weights), a coarse step for its size, and a low SQNR. Smaller groups raise it. With scales of $16$ bits per group of $g$ weights, the cost is $b + 16/g$ bits per weight, plus the zero point's bits for asymmetric quantisation.
 
 Affine quantisation (Jacob et al.) represents a real value as $r = s\,(q - z)$ with $z$ an integer, so that $r = 0$ is exact: zero padding and ReLU outputs stay exactly zero.
 

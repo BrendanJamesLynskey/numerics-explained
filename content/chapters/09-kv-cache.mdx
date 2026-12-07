@@ -9,6 +9,8 @@
 
 <span id="n-kv" />
 
+In the equation above, $q_t$ is the query at position $t$, $K$ and $V$ are the cached keys and values ($K_{\le t}$ meaning those of positions up to $t$), $d_h$ is the length of one head's vector, $Q(\cdot)$ is quantisation and $\hat K$, $\hat V$ are the quantised copies.
+
 During generation a transformer keeps every past token's keys and values, the **KV cache**, and reads all of it for every new token. For long contexts and large batches it outgrows the weights, and decode time is mostly spent reading it (the [Inference site's KV-cache chapter](https://llm-inference-explained.vercel.app/learn/02-kv-cache) measures how much). Storing it in fewer bits shrinks both the memory and the time.
 
 The animation quantises the tiny model's keys and values as they are computed, in every layer, and compares its predictions with the unquantised model's. It runs the trained model of [chapter 8](/learn/08-awq-and-nf4) by default; over the 128 predictions of its 16 eight-character prompts:
@@ -38,7 +40,7 @@ Eight bits are close to free; four bits cost a few per cent of drift and almost 
 
 <Layer kind="maths">
 
-A KV cache holds $2 \times n_{\text{layers}} \times n_{\text{kv heads}} \times d_h$ numbers per token. At $b$ bits per number plus one $s$-bit scale per group of $g$, the cost per number is $b + s/g$ bits: $4 + 16/8 = 6$ for this model's INT4 with an FP16 scale per head of 8, $4 + 8/16 = 4.5$ for FP4 with an E4M3 scale per 16. Real heads are 64 to 128 wide, so the scale overhead there is a fraction of a bit.
+A KV cache holds $2 \times n_{\text{layers}} \times n_{\text{kv heads}} \times d_h$ numbers per token (the 2 is one key and one value; $d_h$ is the length of one head's vector). At $b$ bits per number plus one $s$-bit scale per group of $g$, the cost per number is $b + s/g$ bits: $4 + 16/8 = 6$ for this model's INT4 with an FP16 scale per head of 8, $4 + 8/16 = 4.5$ for FP4 with an E4M3 scale per 16. Real heads are 64 to 128 wide, so the scale overhead there is a fraction of a bit.
 
 Errors in the keys enter through the softmax: a score error $\epsilon$ multiplies a token's attention weight by about $e^{\epsilon}$, so a key error matters most for the tokens a query attends to strongly. Errors in the values are averaged by the attention weights, so per-token value scales that keep each token's vector accurate are what matter.
 

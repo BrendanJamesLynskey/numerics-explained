@@ -9,7 +9,7 @@
 
 <span id="n-fields" />
 
-A floating-point number is three fields of bits. The **sign** says which side of zero. The **exponent** says which power of two the number lies between: $2^3$ and $2^4$, say. The **mantissa** says where between them, in $2^m$ equal steps. Click the bits in the animation: an exponent bit moves the value by a power of two, a mantissa bit nudges it within its power of two.
+A floating-point number is three fields of bits. The **sign** says which side of zero. The **exponent** says which power of two the number lies between: $2^3$ and $2^4$, say. The **mantissa** says where between them, in $2^m$ equal steps. In the equation above, $s$ is the sign bit, $E$ the exponent field read as an integer, bias a fixed offset subtracted from it, $M$ the mantissa field read as an integer and $m$ the number of mantissa bits. Click the bits in the animation: an exponent bit moves the value by a power of two, a mantissa bit nudges it within its power of two.
 
 <span id="n-binade" />
 
@@ -38,13 +38,13 @@ v = \begin{cases}
 \end{cases}
 $$
 
-with $e_{\min} = 1 - b$. In the binade $[2^k, 2^{k+1})$ the spacing is the **ulp** (unit in the last place)
+with $e_{\min} = 1 - b$, the smallest exponent of a normal number. In the binade $[2^k, 2^{k+1})$ the spacing is the **ulp** (unit in the last place)
 
 $$
 \operatorname{ulp}(x) = 2^{\max(k,\, e_{\min}) - m}, \qquad 2^k \le |x| < 2^{k+1},
 $$
 
-so the gap relative to the number lies between $2^{-m-1}$ and $2^{-m}$, apart from the subnormals. The largest value is $2^{e_{\max}}(2 - 2^{-m})$ for formats that keep a full top binade, and $2^{8} \times 1.75 = 448$ for E4M3, whose top code is NaN.
+so the gap relative to the number lies between $2^{-m-1}$ and $2^{-m}$, apart from the subnormals. The largest value is $2^{e_{\max}}(2 - 2^{-m})$, where $e_{\max}$ is the largest exponent for formats that keep a full top binade, and $2^{8} \times 1.75 = 448$ for E4M3, whose top code is NaN.
 
 </Layer>
 

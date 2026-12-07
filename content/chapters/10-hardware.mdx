@@ -7,6 +7,8 @@
 
 <Layer kind="concept">
 
+In the equation above, $A$ and $B$ are two blocks of $k$ elements; $X^{(A)}$ and $P^{(A)}_i$ are block $A$'s shared scale and its $i$th stored element. In the INT8 line, $s_a$ and $q^{(a)}_i$ are a vector's scale and integer codes. $E$ is the energy of the dot product and $e_{\text{MAC}}$ the energy of one multiply-accumulate.
+
 Everything so far has been about accuracy. The reason to accept any of it is hardware: narrow numbers are cheaper to **store**, to **move** and to **multiply**.
 
 <span id="n-moving" />
