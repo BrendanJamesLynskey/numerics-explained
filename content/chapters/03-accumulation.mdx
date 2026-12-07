@@ -11,7 +11,7 @@ Every dot product, every matrix multiply and every normalisation is a long sum, 
 
 <span id="n-sum" />
 
-The animation adds <V of="demo.sumN" fmt="int" /> numbers between 0 and 1. The exact total is <V of="sum.fp16.uniform.exact" fmt="num" />. Added one at a time in FP16 the running total climbs normally until it reaches 2,048, where FP16's ulp becomes 2: from then on every input is less than half an ulp, every addition rounds back down, and the sum stays at <V of="sum.fp16.uniform.naive" fmt="int" /> for good, half the true answer. In BF16, with three fewer mantissa bits, the same thing happens already at <V of="sum.bf16.uniform.naive" fmt="int" />. This is the stagnation of [chapter 2](/learn/02-rounding), with a growing sum in place of $h$.
+In the equation above (Kahan's compensated sum), $s$ is the running sum, $x_i$ the next input, $c$ the compensation (the rounding error left by the previous addition), $y$ the corrected input and $t$ the new sum. The animation adds <V of="demo.sumN" fmt="int" /> numbers between 0 and 1. The exact total is <V of="sum.fp16.uniform.exact" fmt="num" />. Added one at a time in FP16 the running total climbs normally until it reaches 2,048, where FP16's ulp becomes 2: from then on every input is less than half an ulp, every addition rounds back down, and the sum stays at <V of="sum.fp16.uniform.naive" fmt="int" /> for good, half the true answer. In BF16, with three fewer mantissa bits, the same thing happens already at <V of="sum.bf16.uniform.naive" fmt="int" />. This is the stagnation of [chapter 2](/learn/02-rounding), with a growing sum in place of $h$.
 
 <span id="n-fixes" />
 

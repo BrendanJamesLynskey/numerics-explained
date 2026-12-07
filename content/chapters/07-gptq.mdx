@@ -9,6 +9,8 @@
 
 <span id="n-rtn" />
 
+In the equation above, $w_j$ is the column being quantised and $q_j$ its quantised values (quant rounds to the grid), $e_j$ the resulting error scaled by a diagonal entry of $[\mathbf{H}^{-1}]^{\mathrm{chol}}$ (the Cholesky factor of the inverse Hessian, explained below), and $w_{j+1:}$ the columns not yet quantised.
+
 Rounding each weight to its nearest grid point (round-to-nearest, RTN) minimises the error **in the weights**. What matters is the error **in the layer's output**, $\| W X - \hat W X \|^2$ over real inputs $X$, and there the errors of different weights can cancel. **GPTQ** (Frantar et al.) quantises a layer one input column at a time and, after each column, **adjusts the columns not yet quantised** to compensate for the error just made, using second-order information about the inputs: the Hessian $\mathbf{H} = 2 X X^\top$ of the output error.
 
 <span id="n-gptq-run" />

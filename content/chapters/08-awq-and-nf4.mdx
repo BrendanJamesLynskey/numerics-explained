@@ -7,6 +7,8 @@
 
 <Layer kind="concept">
 
+In the equation above, the codes are numbered $i$, $\Phi^{-1}$ is the quantile function of the standard normal distribution (the value below which a given fraction of it lies), $p_i$ is the probability for code $i$, $z_i$ its quantile and $q_i$ the code's value after scaling to $[-1, 1]$.
+
 INT4's sixteen levels are evenly spaced. Trained weights are not evenly spread: they cluster near zero in a roughly normal bell. **NF4** (NormalFloat, from QLoRA) spends its sixteen codes where the weights are, so each code is used about equally often. QLoRA's recipe: take quantiles of the standard normal distribution, scale them to $[-1, 1]$, and quantise each block of 64 weights by dividing it by its absolute maximum and picking the nearest code.
 
 The animation rebuilds bitsandbytes' table, the one QLoRA ships, from scratch: eight positive quantiles at probabilities evenly spaced from $\delta = 0.9677083$ down to $0.5$, seven negative ones, and an exact zero (so the type is asymmetric: zero gets a code of its own, and padding or pruned weights quantise exactly). Divided by the largest quantile, <V of="nf4.zmax" fmt="num" />, the values match bitsandbytes' table to <V of="nf4.max_diff" fmt="sci" /> (its table is built in 32-bit floats). bitsandbytes documents the offset as the outermost quantile boundary, about 1.85 standard deviations, chosen empirically.
@@ -28,6 +30,8 @@ Does it help? On 4,096 approximately normal values in blocks of 64, NF4's mean s
 
 <span id="n-awq" />
 
+In the equation above, $\overline{|x_i|}$ is the mean magnitude of input channel $i$'s activations over calibration data, $s_i$ the scale given to that channel, $W$ the weights, $Q$ the quantiser, $\hat W$ the weights after scaling, quantising and unscaling, $X$ the calibration inputs and $\alpha^\star$ the best $\alpha$.
+
 **AWQ** (activation-aware weight quantisation, Lin et al.) starts from an observation: a small fraction of weights matter far more than the rest, and they are found by looking at the **activations**, not the weights. Keeping just 1% of the weight channels in FP16, chosen by activation size, recovers most of the accuracy that plain 4-bit rounding loses. Mixed precision is awkward for kernels, so AWQ gets the same effect with a scale instead: multiply the weights of input channel $i$ by $s_i > 1$ before rounding and divide its activations by $s_i$. The scaled weights see a relatively finer grid, so the important channels are rounded more accurately.
 
 The scale is $s_i = \overline{|x_i|}^{\alpha}$, and AWQ searches $\alpha \in [0, 1]$ on calibration data. The animation runs that search over the layer of [chapter 7](/learn/07-gptq), in eighths: the grey bars are each channel's mean activation, the orange bars the scale it gets. At INT3 in groups of 8, no scaling ($\alpha = 0$) gives an output error of <V of="awq.b3.base" />; the best eighth, $\alpha =$ <V of="awq.b3.best_alpha" />, gives <V of="awq.b3.best" />, <V of="awq.b3.ratio" /> times smaller. This layer's channels differ by less than an LLM's, so the gain is smaller than the paper's.
@@ -42,6 +46,8 @@ The scale is $s_i = \overline{|x_i|}^{\alpha}$, and AWQ searches $\alpha \in [0,
 </TinyWidget>
 
 <Layer kind="concept">
+
+In the equation above, $\ell_{t,v}$ is the model's logit at position $t$ for vocabulary entry $v$ and $\hat\ell_{t,v}$ the same logit after the weights are quantised ($\hat\ell = f(\hat W)$, the model $f$ run with weights $\hat W$); drift is the root mean square change of the logits over their root mean square.
 
 Now a real network. The animation above runs the **Transformer Decoder Explainer's tiny transformer** (two blocks, 16-wide, two heads, a 64-character vocabulary) in your browser, twice: once as is, once with the weights of every block's six linear layers quantised. By default it runs the model as the [Training site](https://transformer-training-explained.vercel.app/training) leaves it, trained on _Alice's Adventures in Wonderland_, so its predictions are real guesses at the next letter. It predicts the next character at all 8 positions of 16 prompts cut from the part of the book it never trained on, and compares.
 

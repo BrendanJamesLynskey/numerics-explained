@@ -7,6 +7,8 @@
 
 <Layer kind="concept">
 
+In the equation above, $X$ holds the layer's activations (token $t$, channel $h$), $W$ its weights and $Y$ its output. $O$ is the set of outlier channels, those whose largest magnitude exceeds 6; they are multiplied in FP16 and the rest in INT8, with scales $s_x$ and $s_w$.
+
 Chapter 5 sized a scale for the largest value in its group. That works while the largest value is typical. In the activations of large transformers it often is not: a handful of **hidden dimensions carry values far larger than the rest, in almost every token**. Dettmers et al. report that they emerge in large language models at around 6.7 billion parameters, systematic (the same few dimensions, token after token) and sparse.
 
 <span id="n-input" />
@@ -30,7 +32,7 @@ The price is a second, irregular matrix multiply and the bookkeeping to split an
 
 <Layer kind="concept">
 
-**SmoothQuant** (Xiao et al.) keeps everything in INT8 by changing the problem instead. Activations are hard to quantise because their channels differ wildly; weights are easy because theirs do not. Dividing activation channel $j$ by a factor $s_j$ and multiplying row $j$ of the weights by the same $s_j$ leaves the product exactly as it was, in real arithmetic, and the division can be folded into the previous layer's weights, so it costs nothing at run time.
+**SmoothQuant** (Xiao et al.) keeps everything in INT8 by changing the problem instead. In its equation above, $X_j$ is activation channel $j$, $W_j$ row $j$ of the weights, and $\mathrm{diag}(s)$ the diagonal matrix of the per-channel factors $s_j$. Activations are hard to quantise because their channels differ wildly; weights are easy because theirs do not. Dividing activation channel $j$ by a factor $s_j$ and multiplying row $j$ of the weights by the same $s_j$ leaves the product exactly as it was, in real arithmetic, and the division can be folded into the previous layer's weights, so it costs nothing at run time.
 
 <span id="n-alpha" />
 
